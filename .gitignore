@@ -1,0 +1,21 @@
+# Secrets and personal data
+.env
+config.yaml
+*.session
+*.session-journal
+
+# Generated files
+*.db
+report.md
+demo_output/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+.DS_Store

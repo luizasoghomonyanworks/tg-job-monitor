@@ -1,0 +1,51 @@
+# Copy to config.yaml and adjust. Secrets do not belong here, they go to .env.
+
+telegram:
+  session_name: "job_monitor"   # the login session is stored in <name>.session
+
+# Channel usernames, with or without @, or https://t.me/... links
+channels:
+  - "itjobsinam"
+  - "Remoteit"
+  - "dev_connectablejobs"
+
+backfill_days: 7                # how far back the first run reads
+
+# Cheap filter before any LLM call; case does not matter
+keywords:
+  include:                      # at least one of these
+    - "python"
+    - "backend"
+    - "chatbot"
+    - "telegram bot"
+    - "llm"
+  exclude:                      # none of these
+    - "team lead"
+    - "10+ years"
+  junk:                         # course ads and the like
+    - "webinar"
+    - "giveaway"
+    - "вебинар"
+    - "розыгрыш"
+
+claude:
+  enabled: true
+  model: "claude-haiku-5-5"
+  min_score: 6                  # lower scores are left out of the report
+  notify_min_score: 8           # this score and higher is sent to Telegram
+  max_per_run: 50               # upper limit of scored posts per run
+  max_chars: 4000               # longer posts are cut before scoring
+  note_language: "English"
+  # What a good match looks like, in plain words
+  profile: |
+    Backend developer, 5 years with Python (FastAPI, PostgreSQL).
+    Looking for remote work: chatbots, Telegram bots, LLM integrations.
+    Contract or full-time. Not interested in on-site roles, frontend-only
+    work or unpaid test projects.
+
+notify:
+  enabled: true
+
+output:
+  db_path: "jobs.db"
+  report_path: "report.md"
