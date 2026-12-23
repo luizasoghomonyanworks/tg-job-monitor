@@ -14,10 +14,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/telegram-notification.png" width="640" alt="A notification from the bot: score 8 out of 10, a short reason and a link to the post">
+  <img src="docs/demo.gif" width="760" alt="Demo: the bot sends a notification with a score of 8 out of 10, then the terminal shows Claude scoring eleven sample posts">
 </p>
 
-<p align="center"><sub>A real notification from the bot. The post itself is a fictional sample.</sub></p>
+<p align="center"><sub>A recording of a real run. The posts are fictional samples; the picture is sped up 1.5x.</sub></p>
 
 ## What it does
 
