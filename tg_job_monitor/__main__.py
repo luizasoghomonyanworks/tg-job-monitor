@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from .collector import CollectResult, collect
-from .config import Config, ConfigError, load_config
+from .config import Config, ConfigError, load_bot_token, load_config
 from .db import JobStore
 from .demo import DEMO_CHANNEL, DEMO_CONFIG, DEMO_DIR, SampleReader
 from .notifier import (
@@ -127,10 +127,10 @@ def print_channels(config: Config, name_filter: str | None) -> None:
     print(f"{len(rows)} channels. Copy the lines you need into config.yaml -> channels")
 
 
-def print_chat_ids(config: Config) -> None:
-    if not config.bot_token:
+def print_chat_ids(bot_token: str) -> None:
+    if not bot_token:
         raise ConfigError("TELEGRAM_BOT_TOKEN is not set. Create a bot with @BotFather")
-    chats = BotApi(config.bot_token).recent_chats()
+    chats = BotApi(bot_token).recent_chats()
     if not chats:
         print("No recent messages. Send /start to your bot and run this command again")
     for chat_id, name in chats.items():
@@ -165,12 +165,13 @@ def run_command(args: argparse.Namespace) -> bool:
     if args.command == "demo":
         return run_demo(Path.cwd() / DEMO_DIR, args.fake_llm, args.dry_run)
 
+    if args.command == "chat-id":  # needs only the bot token, not config.yaml
+        print_chat_ids(load_bot_token(args.config))
+        return True
+
     config = load_config(args.config)
     if args.command == "channels":
         print_channels(config, args.filter)
-        return True
-    if args.command == "chat-id":
-        print_chat_ids(config)
         return True
 
     store = JobStore(config.db_path)

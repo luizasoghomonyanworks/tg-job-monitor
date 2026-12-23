@@ -94,9 +94,17 @@ def test_not_a_vacancy_is_always_zero():
     assert api.scorer().score("post").value == 0
 
 
-def test_long_note_is_cut():
+def test_long_note_is_cut_at_a_word_boundary():
     api = FakeApi(answer({**GOOD, "note": "word " * 200}))
-    assert len(api.scorer().score("post").note) == 300
+    note = api.scorer().score("post").note
+    assert len(note) <= 300
+    assert note.endswith("word…")
+    assert set(note[:-1].split()) == {"word"}
+
+
+def test_long_note_without_spaces_is_still_cut():
+    api = FakeApi(answer({**GOOD, "note": "x" * 500}))
+    assert api.scorer().score("post").note == "x" * 299 + "…"
 
 
 @pytest.mark.parametrize(

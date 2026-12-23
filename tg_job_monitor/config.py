@@ -68,8 +68,7 @@ def load_config(path: Path, env: Mapping[str, str] | None = None) -> Config:
     raw = _read_yaml(path)
     base = path.resolve().parent
     if env is None:
-        # Real environment variables win over .env; empty ones do not hide .env values.
-        env = {**dotenv_values(base / ".env"), **{k: v for k, v in os.environ.items() if v}}
+        env = _read_env(base)
 
     telegram = _section(raw, "telegram")
     keywords = _section(raw, "keywords")
@@ -116,6 +115,16 @@ def load_config(path: Path, env: Mapping[str, str] | None = None) -> Config:
             "Secrets found in %s; move them to .env as: %s", path.name, ", ".join(from_yaml)
         )
     return config
+
+
+def load_bot_token(config_path: Path) -> str:
+    """The bot token alone: `chat-id` needs nothing else, so it works before config.yaml exists."""
+    return _read_env(config_path.resolve().parent).get("TELEGRAM_BOT_TOKEN") or ""
+
+
+def _read_env(base: Path) -> Mapping[str, str | None]:
+    # Real environment variables win over .env; empty ones do not hide .env values.
+    return {**dotenv_values(base / ".env"), **{k: v for k, v in os.environ.items() if v}}
 
 
 def _read_yaml(path: Path) -> dict[str, Any]:

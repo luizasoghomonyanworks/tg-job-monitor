@@ -144,8 +144,17 @@ def parse_answer(message: anthropic.types.Message) -> Score:
         raise InvalidAnswer(f"score is not a whole number from 0 to 10: {value!r}")
     if not isinstance(note, str) or not isinstance(is_vacancy, bool):
         raise InvalidAnswer("note or is_vacancy is missing or has a wrong type")
-    note = " ".join(note.split())[:MAX_NOTE_CHARS]
-    return Score(value if is_vacancy else 0, note)
+    return Score(value if is_vacancy else 0, shorten(" ".join(note.split()), MAX_NOTE_CHARS))
+
+
+def shorten(text: str, limit: int) -> str:
+    """Cut at a word boundary and mark the cut, so a long note does not end mid-word."""
+    if len(text) <= limit:
+        return text
+    head = text[: limit - 1]
+    if " " in head:
+        head = head[: head.rindex(" ")]
+    return head.rstrip(" ,;:-") + "…"
 
 
 class FakeScorer:

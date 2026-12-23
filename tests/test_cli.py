@@ -71,3 +71,26 @@ def test_httpx_request_logging_is_off():
     """httpx logs full URLs at INFO, and a Bot API URL contains the token."""
     cli.main(["demo", "--fake-llm", "--dry-run"])
     assert not logging.getLogger("httpx").isEnabledFor(logging.INFO)
+
+
+def test_chat_id_works_before_config_yaml_exists(monkeypatch, capsys):
+    seen = []
+
+    class FakeBotApi:
+        def __init__(self, token):
+            seen.append(token)
+
+        def recent_chats(self):
+            return {5: "Ann (private)"}
+
+    monkeypatch.setattr(cli, "BotApi", FakeBotApi)
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
+    assert not Path("config.yaml").exists()
+    assert cli.main(["chat-id"]) == 0
+    assert seen == ["test-token"]
+    assert "5  Ann (private)" in capsys.readouterr().out
+
+
+def test_chat_id_without_a_token_explains_the_problem(capsys):
+    assert cli.main(["chat-id"]) == 2
+    assert "TELEGRAM_BOT_TOKEN" in capsys.readouterr().err
